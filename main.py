@@ -1,22 +1,25 @@
 from pathlib import Path
 
-ENTRY = "At 2:09 a.m. you bought a $165 espresso tamper. You drink instant coffee."
+MAX_CHARS = 180
+BANK_TEXT = "Alert: $220 at 2:22 a.m. for a Japanese chef knife. You microwave frozen burritos."
 
 
 def validate_entry(text: str) -> str:
-    """Ensure the entry is non-empty and under 180 characters."""
-    if not text or not text.strip():
-        raise ValueError("Entry must be non-empty.")
-    if len(text) >= 180:
-        raise ValueError("Entry must be under 180 characters.")
-    return text
+    cleaned = text.strip()
+    if not cleaned:
+        raise ValueError("Entry must not be empty.")
+    if "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("Entry must be a single line.")
+    if len(cleaned) >= MAX_CHARS:
+        raise ValueError(f"Entry must be under {MAX_CHARS} characters (got {len(cleaned)}).")
+    return cleaned
 
 
 def main() -> None:
-    line = validate_entry(ENTRY)
-    print(line)
+    entry = validate_entry(BANK_TEXT)
+    print(entry)
     try:
-        Path("/output/entry.txt").write_text(line + "\n", encoding="utf-8")
+        Path("/output/entry.txt").write_text(entry + "\n", encoding="utf-8")
     except OSError:
         pass
 
